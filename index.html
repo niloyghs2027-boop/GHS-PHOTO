@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>স্কুল ফটো স্টুডিও</title>
+<style>
+:root{--p:#2f5bea;--b:#dde3f0;--t:#1b2338}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,"Noto Sans Bengali",sans-serif;background:#f4f6fb;color:var(--t)}
+header{background:linear-gradient(120deg,#1f3fb8,#2f5bea);color:#fff;padding:14px 18px}header h1{margin:0;font-size:20px}
+main{max-width:1100px;margin:auto;padding:14px}.card{background:#fff;border:1px solid var(--b);border-radius:12px;padding:14px;margin-bottom:14px}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}nav button{flex:1;padding:10px;border:1px solid var(--b);background:#fff;border-radius:10px;cursor:pointer;font:inherit}nav .on{background:var(--p);color:#fff}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}label{display:block;margin:8px 0 3px;font-weight:600;font-size:13px}
+input,select,textarea,button{font:inherit}input[type=text],input[type=password],input[type=number],select,textarea{width:100%;padding:8px;border:1px solid var(--b);border-radius:8px}
+input[type=color]{width:46px;height:34px;border:0;padding:0}input[type=range]{width:100%}
+.btn{background:var(--p);color:#fff;border:0;padding:10px 14px;border-radius:9px;cursor:pointer;margin:4px 4px 0 0}.btn.s{background:#e8edfb;color:var(--p)}.btn:disabled{opacity:.5}
+canvas,img.pv{max-width:100%;border:1px solid var(--b);border-radius:8px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px}
+.pn{display:none}.pn.on{display:block}#st{padding:8px 12px;border-radius:8px;background:#eef2ff;margin-bottom:12px;display:none}#st.e{background:#ffe9e9;color:#a00}
+.sw span{display:inline-block;width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999;margin:2px;cursor:pointer}
+small{color:#667}#pa{display:none}
+@media print{body>*:not(#pa){display:none!important}#pa{display:block}#pa img{width:100%;max-height:297mm;object-fit:contain}@page{margin:0}}
+</style></head><body>
+<header><h1>📸 স্কুল ফটো স্টুডিও <small style="color:#cfe">— AI ছবি এডিট • ডকুমেন্ট ক্লিনার • প্রিন্ট শিট</small></h1></header>
+<main>
+<details class="card"><summary><b>⚙️ সেটিংস (Google Gemini API – ফ্রি)</b></summary>
+<label>API Key (aistudio.google.com/apikey থেকে ফ্রি নিন)</label><input type="password" id="key" placeholder="AIza...">
+<label>ইমেজ মডেল</label><input type="text" id="mdl" value="gemini-2.5-flash-image">
+<small>কী শুধু আপনার ব্রাউজারে সংরক্ষিত থাকে। ফ্রি কোটা/মডেল Google বদলাতে পারে।</small></details>
+<div id="st"></div>
+<nav><button class="on" data-t="p1">🧑‍🎓 ছাত্র-ছাত্রীর ছবি</button><button data-t="p2">📄 ডকুমেন্ট ক্লিনার</button><button data-t="p3">🖨️ প্রিন্ট শিট</button></nav>
+
+<section class="pn on" id="p1"><div class="g">
+<div class="card"><label>১. ফোনে তোলা ছবি</label><input type="file" id="pf" accept="image/*">
+<label>২. ড্রেস রেফারেন্স (ঐচ্ছিক – অন্য ছাত্র/ছাত্রীর ইউনিফর্ম ছবি)</label><input type="file" id="rf" accept="image/*">
+<label>ব্যাকগ্রাউন্ড রঙ</label><input type="color" id="bc" value="#ffffff"> <span class="sw" id="sw"></span>
+<label><input type="checkbox" id="ky" checked> রঙ পরে ইচ্ছামতো বদলানো (গ্রিন-স্ক্রিন পদ্ধতি)</label>
+<label>সাইজ</label><select id="sz"><option value="413,531">পাসপোর্ট ৩৫×৪৫ মিমি</option><option value="354,472">৩০×৪০ মিমি</option><option value="236,295">স্ট্যাম্প ২০×২৫ মিমি</option><option value="600,600">স্কয়ার ৬০০×৬০০</option></select>
+<label><input type="checkbox" id="sm" checked> স্মার্ট/আধুনিক লুক (লাইট, কালার, শার্পনেস ঠিক করা)</label>
+<label>অতিরিক্ত নির্দেশ (ইংরেজিতে ভালো)</label><textarea id="ex" rows="2" placeholder="e.g. keep school tie, neat collar"></textarea>
+<button class="btn" id="go">✨ AI দিয়ে তৈরি করো</button></div>
+<div class="card"><b>ফলাফল</b> <small>(ফেস মিলিয়ে দেখুন)</small><div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap"><div><small>আসল</small><br><img class="pv" id="og" style="max-height:260px"></div><div><small>এডিটেড</small><br><canvas id="out" style="max-height:260px"></canvas></div></div>
+<label>উজ্জ্বলতা</label><input type="range" id="br" min="70" max="140" value="100"><label>কনট্রাস্ট</label><input type="range" id="ct" min="70" max="140" value="100"><label>কালার</label><input type="range" id="sa" min="60" max="150" value="100">
+<label>সর্বোচ্চ ফাইল সাইজ KB (JPG; ০ = সীমা নেই)</label><input type="number" id="kb" value="100" min="0">
+<button class="btn" id="dj">⬇ JPG</button><button class="btn s" id="dp">⬇ PNG</button><button class="btn s" id="pp">🖨️ প্রিন্ট</button></div></div></section>
+
+<section class="pn" id="p2"><div class="g"><div class="card"><label>স্ক্যান/ফোনে তোলা ডকুমেন্ট (ভোটার আইডি, জন্মনিবন্ধন ইত্যাদি)</label><input type="file" id="df" accept="image/*">
+<label>মোড</label><select id="dm"><option value="color">কালার (পরিষ্কার ব্যাকগ্রাউন্ড)</option><option value="doc">গ্রে ডকুমেন্ট</option><option value="bw">কালো-সাদা</option></select>
+<label>ঘনত্ব/থ্রেশহোল্ড</label><input type="range" id="dl" min="20" max="180" value="100">
+<label>শার্পনেস</label><input type="range" id="dsh" min="0" max="100" value="40">
+<button class="btn s" id="dr">⟳ ঘুরান</button><button class="btn" id="dai">🤖 AI রিস্টোর (ঐচ্ছিক)</button><br>
+<button class="btn" id="dd">⬇ PNG</button><button class="btn s" id="dpr">🖨️ A4 প্রিন্ট</button>
+<small><br>লোকাল মোড কনটেন্ট বদলায় না। AI মোডে ছোট লেখা ভুল হতে পারে—সরকারি ডকুমেন্টে লোকাল মোড ব্যবহার করুন।</small></div>
+<div class="card"><canvas id="dc"></canvas></div></div></section>
+
+<section class="pn" id="p3"><div class="card"><p>"ছাত্র-ছাত্রীর ছবি" ট্যাবের ফলাফল A4 শিটে সাজানো হবে।</p>
+<label>কপি সংখ্যা (০ = পুরো পেজ)</label><input type="number" id="nc" value="8" min="0" style="max-width:120px">
+<button class="btn" id="sg">শিট তৈরি</button><button class="btn s" id="sd">⬇ PNG</button><button class="btn s" id="sp">🖨️ প্রিন্ট</button><br><br><canvas id="sc" width="1240" height="1754" style="width:100%;max-width:420px"></canvas></div></section>
+</main><div id="pa"><img id="pi"></div>
+<script>
+const $=s=>document.querySelector(s);let pc=null,base=null,ai=false,dsrc=null;
+try{$('#key').value=localStorage.gk||'';$('#mdl').value=localStorage.gm||$('#mdl').value}catch(e){}
+const st=(m,e)=>{const s=$('#st');s.textContent=m;s.className=e?'e':'';s.style.display=m?'block':'none'};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.pn').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.t).classList.add('on')});
+['#ffffff','#2f6fed','#d32f2f','#e0e0e0','#87ceeb','#1b8a3c'].forEach(c=>{const s=document.createElement('span');s.style.background=c;s.onclick=()=>{$('#bc').value=c;draw()};$('#sw').append(s)});
+const L=(f,m=1600)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c)};i.onerror=()=>no(Error('ছবি পড়া যায়নি'));i.src=URL.createObjectURL(f)});
+const part=c=>({inlineData:{mimeType:'image/jpeg',data:c.toDataURL('image/jpeg',.92).split(',')[1]}});
+async function gem(parts){const k=$('#key').value.trim();if(!k)throw Error('আগে সেটিংসে API Key দিন');try{localStorage.gk=k;localStorage.gm=$('#mdl').value}catch(e){}
+const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+$('#mdl').value.trim()+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts}],generationConfig:{responseModalities:['TEXT','IMAGE']}})});
+const j=await r.json();if(!r.ok)throw Error(j.error?.message||'API ত্রুটি '+r.status);
+const p=(j.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData||x.inline_data);if(!p)throw Error('AI ছবি দেয়নি (কোটা শেষ বা সেফটি ফিল্টার হতে পারে)');
+const d=p.inlineData||p.inline_data;return 'data:'+(d.mimeType||d.mime_type)+';base64,'+d.data}
+const img=u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.src=u});
+const busy=(b,m)=>{document.querySelectorAll('.btn').forEach(x=>x.disabled=b);if(b)st('AI কাজ করছে… ১০-৩০ সেকেন্ড অপেক্ষা করুন')};
+$('#pf').onchange=async e=>{try{pc=await L(e.target.files[0]);base=pc;ai=false;$('#og').src=pc.toDataURL('image/jpeg',.8);draw()}catch(x){st(x.message,1)}};
+$('#go').onclick=async()=>{try{if(!pc)throw Error('আগে ছাত্র/ছাত্রীর ছবি দিন');busy(1);const[w,h]=$('#sz').value.split(','),k=$('#ky').checked,rf=$('#rf').files[0];
+let p='IMAGE 1 is a student phone photo. Convert it into a professional studio portrait for official ID use. STRICT FACE LOCK: keep the face, identity, skin tone, expression, hair, age and proportions exactly identical; no reshaping, no beautifying, no face swap. Head and shoulders, centered, facing front, shoulders level. '+($('#sm').checked?'Fix lighting, white balance, noise and sharpness for a clean modern studio look. ':'')+'Background: '+(k?'pure flat chroma green #00FF00':'solid flat color '+$('#bc').value)+', no gradient or shadow, clean edges around hair. Output aspect ratio '+w+':'+h+'. ';
+const parts=[];if(rf){p+='IMAGE 2 shows a school uniform: replace ONLY the clothing in IMAGE 1 with that exact uniform, ignore the face of IMAGE 2. ';}
+parts.push({text:p+$('#ex').value},part(pc));if(rf)parts.push(part(await L(rf)));
+base=await img(await gem(parts));ai=true;draw();st('✅ তৈরি! আসল ও এডিটেড মুখ মিলিয়ে দেখুন।')}catch(x){st(x.message,1)}busy(0)};
+function draw(){if(!base)return;const[w,h]=$('#sz').value.split(',').map(Number),c=$('#out'),x=c.getContext('2d');c.width=w;c.height=h;x.fillStyle=$('#bc').value;x.fillRect(0,0,w,h);
+x.filter='brightness('+$('#br').value+'%) contrast('+$('#ct').value+'%) saturate('+$('#sa').value+'%)';const s=Math.max(w/base.width,h/base.height);x.drawImage(base,(w-base.width*s)/2,(h-base.height*s)/2,base.width*s,base.height*s);x.filter='none';
+if(ai&&$('#ky').checked){const d=x.getImageData(0,0,w,h),a=d.data,[R,G,B]=[1,3,5].map(i=>parseInt($('#bc').value.substr(i,2),16));
+for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2],k=g-Math.max(r,b);if(k>0){const t=Math.min(1,Math.max(0,(k-20)/50)),gg=Math.min(g,Math.max(r,b));a[i]=r+(R-r)*t;a[i+1]=gg+(G-gg)*t;a[i+2]=b+(B-b)*t}}x.putImageData(d,0,0)}}
+['#br','#ct','#sa','#sz','#bc','#ky'].forEach(s=>$(s).oninput=draw);
+const bl=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+async function save(c,n,t,kb){let b=await bl(c,t,.95);if(t=='image/jpeg'&&kb>0){let lo=.05,hi=.95;for(let i=0;i<8;i++){const q=(lo+hi)/2;(await bl(c,t,q)).size/1024>kb?hi=q:lo=q}b=await bl(c,t,lo)}
+const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();st('সংরক্ষিত: '+n+' ('+Math.round(b.size/1024)+' KB)')}
+const need=()=>{if(!base){st('আগে ছবি দিন',1);return 1}};
+$('#dj').onclick=()=>need()||save($('#out'),'student-photo.jpg','image/jpeg',+$('#kb').value);$('#dp').onclick=()=>need()||save($('#out'),'student-photo.png','image/png');
+const pr=c=>{$('#pi').src=c.toDataURL('image/png');setTimeout(()=>print(),200)};$('#pp').onclick=()=>need()||pr($('#out'));
+/* Document cleaner */
+$('#df').onchange=async e=>{try{dsrc=await L(e.target.files[0],2000);proc()}catch(x){st(x.message,1)}};
+function proc(){if(!dsrc)return;const w=dsrc.width,h=dsrc.height,c=$('#dc'),x=c.getContext('2d');c.width=w;c.height=h;
+const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d');tx.filter='blur('+Math.round(w/50)+'px)';tx.drawImage(dsrc,0,0);
+const A=dsrc.getContext('2d').getImageData(0,0,w,h),d=A.data,e=tx.getImageData(0,0,w,h).data,m=$('#dm').value,lv=+$('#dl').value,lo=lv*.6,f=v=>Math.max(0,Math.min(255,(v-lo)/(240-lo)*255));
+for(let i=0;i<d.length;i+=4){let r=Math.min(255,d[i]*255/(e[i]+1)),g=Math.min(255,d[i+1]*255/(e[i+1]+1)),b=Math.min(255,d[i+2]*255/(e[i+2]+1));
+if(m!='color'){const y=.3*r+.59*g+.11*b;r=g=b=m=='bw'?(y<lv+50?0:255):f(y)}else{r=f(r);g=f(g);b=f(b)}d[i]=r;d[i+1]=g;d[i+2]=b;d[i+3]=255}
+x.putImageData(A,0,0);const s=+$('#dsh').value/100;if(s>0){const o=document.createElement('canvas');o.width=w;o.height=h;const ox=o.getContext('2d');ox.filter='blur(2px)';ox.drawImage(c,0,0);
+const P=x.getImageData(0,0,w,h),q=P.data,B=ox.getImageData(0,0,w,h).data;for(let i=0;i<q.length;i+=4)for(let k=0;k<3;k++)q[i+k]=Math.max(0,Math.min(255,q[i+k]+(q[i+k]-B[i+k])*s*1.5));x.putImageData(P,0,0)}}
+['#dm','#dl','#dsh'].forEach(s=>$(s).oninput=proc);
+$('#dr').onclick=()=>{if(!dsrc)return;const n=document.createElement('canvas');n.width=dsrc.height;n.height=dsrc.width;const x=n.getContext('2d');x.translate(n.width,0);x.rotate(Math.PI/2);x.drawImage(dsrc,0,0);dsrc=n;proc()};
+$('#dai').onclick=async()=>{try{if(!dsrc)throw Error('আগে ডকুমেন্ট দিন');busy(1);const u=await gem([{text:'Restore this scanned document: straighten, flatten, remove shadows and noise, sharpen. Keep ALL text, numbers, photos, stamps and signatures exactly identical. Do not add, remove or alter any content. White clean background.'},part(dsrc)]);const i=await img(u),n=document.createElement('canvas');n.width=i.width;n.height=i.height;n.getContext('2d').drawImage(i,0,0);dsrc=n;proc();st('✅ AI রিস্টোর শেষ—লেখা মিলিয়ে দেখুন')}catch(x){st(x.message,1)}busy(0)};
+$('#dd').onclick=()=>dsrc?save($('#dc'),'document.png','image/png'):st('আগে ডকুমেন্ট দিন',1);$('#dpr').onclick=()=>dsrc?pr($('#dc')):st('আগে ডকুমেন্ট দিন',1);
+/* Print sheet: A4 @150dpi */
+function sheet(){if(need())return;const c=$('#sc'),x=c.getContext('2d'),o=$('#out'),W=c.width,H=c.height,k=1240/2480,w=Math.round(o.width*k),h=Math.round(o.height*k),g=12,mg=40;
+x.fillStyle='#fff';x.fillRect(0,0,W,H);const cols=Math.floor((W-2*mg+g)/(w+g)),rows=Math.floor((H-2*mg+g)/(h+g));let n=+$('#nc').value||cols*rows;n=Math.min(n,cols*rows);
+for(let i=0;i<n;i++){const X=mg+(i%cols)*(w+g),Y=mg+Math.floor(i/cols)*(h+g);x.drawImage(o,X,Y,w,h);x.strokeStyle='#bbb';x.strokeRect(X,Y,w,h)}}
+$('#sg').onclick=sheet;$('#sd').onclick=()=>{sheet();save($('#sc'),'photo-sheet.png','image/png')};$('#sp').onclick=()=>{sheet();pr($('#sc'))};
+</script></body></html>
